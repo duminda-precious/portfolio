@@ -28,22 +28,25 @@ const rethinkSans = Rethink_Sans({
  * Home's title and description live here as the defaults (Home sets none of
  * its own). Wording is from the content and SEO brief (2026-11-22): plain
  * words where search engines and link previews read, the jokes stay in the
- * headings. Next copies each page's title and description into the Open
+ * headings. Updated 2026-12-30 to the motion positioning on Home's hero. Next copies each page's title and description into the Open
  * Graph and Twitter tags, so previews pick these up without a separate copy.
  */
 export const metadata: Metadata = {
   title: {
-    default: "Duminda Madushan · Full-stack designer in Sri Lanka",
+    default: "Duminda Madushan · Motion designer for products, brands and broadcast",
     template: "%s · Duminda Madushan",
   },
   description:
-    "I'm Duminda Madushan, Director of Design at Precious Studio. Full-stack designer in Sri Lanka: product, motion and 3D.",
+    "2D and 3D animation, from the first storyboard to the final file. Director of Design at Precious Studio, Texas. 10+ years in, based in Sri Lanka.",
   metadataBase: new URL(SITE_URL),
   openGraph: {
     type: "website",
     locale: "en_GB",
     siteName: "Duminda Madushan",
   },
+  // The share image is src/app/opengraph-image.png (1200×630), with its alt
+  // text beside it. This makes X show it large, like WhatsApp and LinkedIn.
+  twitter: { card: "summary_large_image" },
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {

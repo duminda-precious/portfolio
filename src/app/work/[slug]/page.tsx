@@ -23,6 +23,13 @@ export async function generateStaticParams() {
   return projects.map((project) => ({ slug: project.slug }));
 }
 
+/** Same-origin still for link previews (see generateMetadata). */
+function shareImage(cover: { kind: string; src: string; poster?: string }) {
+  const still = cover.kind === "image" ? cover.src : cover.poster;
+  // Remote media (hot-linked posters) can vanish; keep previews on our host.
+  return still && still.startsWith("/") ? still : "/opengraph-image.png";
+}
+
 export async function generateMetadata({
   params,
 }: PageProps<"/work/[slug]">): Promise<Metadata> {
@@ -37,11 +44,11 @@ export async function generateMetadata({
     openGraph: {
       title: project.title,
       description: project.summary,
-      // Only a still works as a share image — not a video file or an embed.
-      images:
-        project.cover.kind === "image" && project.cover.src
-          ? [{ url: project.cover.src }]
-          : undefined,
+      // Only a still works as a share image, not a video file or an embed:
+      // the cover image, else the cover video's poster frame, else the site
+      // card. Setting openGraph here replaces the root's, so the fallback
+      // has to be named or the study shares with no picture at all.
+      images: [{ url: shareImage(project.cover), alt: project.cover.alt }],
     },
   };
 }

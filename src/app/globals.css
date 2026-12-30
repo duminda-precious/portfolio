@@ -475,9 +475,72 @@
   }
 }
 
+/* "Worked with" strip on the homepage. Two copies of the names sit side by
+ * side; the track slides left by one copy's width (half of itself), so the
+ * loop has no seam. Hover or keyboard focus pauses it. */
+.marquee {
+  overflow: hidden;
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 40s linear infinite;
+}
+
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
+.marquee-group {
+  display: flex;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.marquee-group {
+  align-items: center;
+}
+
+.marquee-item {
+  display: flex;
+  align-items: center;
+  margin-right: var(--spacing-12);
+}
+
+/* The files are already one ink colour; this only lets the height drive. */
+.marquee-logo {
+  width: auto;
+  max-width: none;
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  /* No sliding: one copy of the names, wrapped onto as many lines as needed. */
+  .marquee-track {
+    width: auto;
+    animation: none;
+  }
+
+  .marquee-group {
+    flex-wrap: wrap;
+    flex-shrink: 1;
+    row-gap: var(--spacing-4);
+    white-space: normal;
+  }
+
+  .marquee-copy {
+    display: none;
   }
 
   *,
@@ -494,5 +557,36 @@
     animation: none;
     opacity: 1;
     transform: none;
+  }
+}
+
+/**
+ * The story sheet (StorySheet): slides up from the bottom, the page dims
+ * behind it. With reduced motion on, both simply appear.
+ */
+.sheet-panel {
+  animation: sheet-up var(--duration-base) var(--ease-out-expo);
+}
+
+.sheet-backdrop {
+  animation: sheet-fade var(--duration-base) ease-out;
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes sheet-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet-panel,
+  .sheet-backdrop {
+    animation: none;
   }
 }

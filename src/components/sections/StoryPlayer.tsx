@@ -45,13 +45,21 @@ function wordCount(node: ReactNode): number {
  * Pass `src` once a narration file exists (for example `/audio/about.mp3`).
  * Without one, Play scrolls the text at a reading pace. Reduced motion skips
  * the scroll and leaves the story as a normal reading panel.
+ *
+ * `compact` shows the controls only (the minimised story sheet).
  */
 export function StoryPlayer({
   paragraphs,
   src,
+  compact = false,
+  onPlayingChange,
 }: {
   paragraphs: ReactNode[];
   src?: string;
+  /** Controls only: the transcript is hidden but the audio keeps going. */
+  compact?: boolean;
+  /** Tells the parent when playback starts or stops. Keep it stable. */
+  onPlayingChange?: (playing: boolean) => void;
 }) {
   const reduced = usePrefersReducedMotion();
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -70,6 +78,18 @@ export function StoryPlayer({
   }, [paragraphs]);
 
   const useAudio = Boolean(src) && audioReady;
+
+  useEffect(() => {
+    onPlayingChange?.(playing);
+  }, [playing, onPlayingChange]);
+
+  /* A hidden scroller loses its place, so put the transcript back where the
+   * story is when it comes out of compact. */
+  useEffect(() => {
+    const el = scrollerRef.current;
+    if (compact || reduced || !el) return;
+    el.scrollTop = progressRef.current * (el.scrollHeight - el.clientHeight);
+  }, [compact, reduced]);
 
   /* A cached file can finish loading before React attaches onLoadedMetadata,
    * which would leave Play on the silent scroll timer. */
@@ -158,7 +178,7 @@ export function StoryPlayer({
   const showControls = !reduced || useAudio;
 
   return (
-    <div className="space-y-(--spacing-4)">
+    <div className={compact ? undefined : "space-y-(--spacing-4)"}>
       {src ? (
         <audio
           ref={audioRef}
@@ -225,6 +245,7 @@ export function StoryPlayer({
       ) : null}
 
       <div
+        hidden={compact}
         className={
           reduced
             ? "glass-dark max-h-[22rem] overflow-y-auto rounded-(--radius-sm) px-(--spacing-6) py-(--spacing-6)"

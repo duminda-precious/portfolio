@@ -79,11 +79,11 @@ hls.js                     # ONLY if Gumlet HLS is used for non-Safari
 
 This matters because the three audiences arrive with different questions:
 
-| Audience                   | Their question                                  | Entry point                           |
-| -------------------------- | ----------------------------------------------- | ------------------------------------- |
-| Recruiter / hiring manager | "Can this person lead and ship?"                | Homepage hero → featured case studies |
-| Freelance client           | "Can this person do the specific thing I need?" | My Work → discipline filter           |
-| Peer / brand follower      | "Is this person interesting?"                   | Things That Kept Me Up → AI Workflow  |
+| Audience                   | Their question                                  | Entry point                                         |
+| -------------------------- | ----------------------------------------------- | --------------------------------------------------- |
+| Recruiter / hiring manager | "Can this person lead and ship?"                | Homepage hero → featured case studies → AI Workflow |
+| Freelance client           | "Can this person do the specific thing I need?" | My Work → discipline filter → AI Workflow           |
+| Peer / brand follower      | "Is this person interesting?"                   | Things That Kept Me Up                              |
 
 ### 2.2 Sitemap
 
@@ -93,7 +93,7 @@ This matters because the three audiences arrive with different questions:
 | 2   | My Work      | 1      | 1     | `/work`         | `WorkIndex` | All Tier 1 + Tier 2, filterable                    |
 | 3   | Case Study   | 2      | 2     | `/work/[slug]`  | `CaseStudy` | Tier 1 = full narrative; Tier 2 = scroll piece     |
 | 4   | About Me     | 1      | 1     | `/about`        | `About`     | Origin story + philosophy + credentials            |
-| 5   | AI Workflow  | 1      | 1     | `/ai-workflow`  | `Editorial` | "How I Cheat (With Taste)"                         |
+| 5   | AI Workflow  | 1      | 1     | `/ai-workflow`  | `Editorial` | "How I cheat (with taste)." · built 2026-11-22     |
 | 6   | Work With Me | 1      | 1     | `/work-with-me` | `Contact`   | Availability, services, contact                    |
 | 7   | Experiments  | 1      | 1     | `/experiments`  | `Gallery`   | Optional overflow for "Things That Kept Me Up"     |
 | —   | 404          | —      | —     | `/*`            | `NotFound`  | Witty, in voice. An empty screen is an invitation. |
@@ -1124,4 +1124,4 @@ Resolve these before or during Phase 0. Marked `CONFIRM` throughout the document
 
 **Behaviour** 9. Should `Work With Me` be visually weighted as a CTA in the nav, or stay flat with the others? 10. Does the showreel live on the homepage, or only on `/work`? It's currently absent from the layout — and it's the flagged content gap. 11. Is the logo animated later (brief says "could be dynamic")? If yes, reserve exact dimensions now so the swap doesn't shift layout. 12. Lightbox for experiments, or link to a dedicated `/experiments` page? Plan assumes lightbox.
 
-**Copy still to write** 13. Case study body copy for all three Tier 1 projects. 14. About page long-form (the ~50-word narration version exists; the full page doesn't). 15. AI Workflow page content. 16. 404 copy.
+**Copy still to write** 13. Case study body copy for all three Tier 1 projects. 14. About page long-form (the ~50-word narration version exists; the full page doesn't). 15. ~~AI Workflow page content~~ ✅ drafted 2026-11-22 for hiring managers and clients, waiting for Duminda's rewrite (design: docs/superpowers/specs/2026-11-22-ai-workflow-page-design.md). 16. 404 copy.

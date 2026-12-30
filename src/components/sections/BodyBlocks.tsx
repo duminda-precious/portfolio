@@ -1,7 +1,10 @@
+import Link from "next/link";
+
 import { InteractiveEmbed } from "@/components/media/InteractiveEmbed";
 import { Media } from "@/components/media/Media";
 import { Caption } from "@/components/primitives/Caption";
 import type { BodyBlock } from "@/lib/content";
+import { cn } from "@/lib/utils/cn";
 
 /**
  * Renders a case study body (§5).
@@ -28,7 +31,10 @@ const RATIO: Record<MediaBlock["media"]["aspect"], number> = {
 const ROW_MAX_HEIGHT = 520;
 /** Matches gap-(--spacing-4). */
 const ROW_GAP = 16;
+/** Most items in a row on a desktop (lg and up). */
 const ROW_MAX_ITEMS = 3;
+/** Most items in a row on a tablet (sm to lg), so nothing shows tiny. */
+const ROW_MAX_ITEMS_TABLET = 2;
 
 /** Consecutive media blocks become one gallery; everything else passes through. */
 function groupBlocks(blocks: BodyBlock[]): Group[] {
@@ -74,6 +80,22 @@ function SectionText({ block }: { block: SectionBlock }) {
       <div className="mt-(--spacing-4)">
         <Paragraphs paragraphs={block.paragraphs} />
       </div>
+      {block.links ? (
+        /* Same text-link style as the 404 page: brand-700 on the paper,
+         * underlined, with a 44px touch target. */
+        <ul className="mt-(--spacing-6) flex flex-wrap gap-x-(--spacing-8)">
+          {block.links.map((link) => (
+            <li key={link.href}>
+              <Link
+                href={link.href}
+                className="type-action inline-flex min-h-[44px] items-center text-brand-700 underline underline-offset-4"
+              >
+                {link.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </section>
   );
 }
@@ -106,6 +128,38 @@ function Card({
   );
 }
 
+/**
+ * A heading over stacked cards, numbered for takeaways. H2 heading, H3 card
+ * titles, so the outline never skips a level.
+ */
+function CardSection({
+  heading,
+  items,
+  numbered,
+}: {
+  heading: string;
+  items: { title: string; text: string }[];
+  numbered: boolean;
+}) {
+  const List = numbered ? "ol" : "ul";
+
+  return (
+    <section>
+      <h2 className="type-section-title text-ink">{heading}</h2>
+      <List className="mt-(--spacing-4) space-y-(--spacing-4)">
+        {items.map((item, i) => (
+          <li key={item.title}>
+            <Card
+              title={numbered ? `${i + 1}. ${item.title}` : item.title}
+              text={item.text}
+            />
+          </li>
+        ))}
+      </List>
+    </section>
+  );
+}
+
 function MediaFigure({
   block,
   sizes,
@@ -135,9 +189,9 @@ function MediaFigure({
   );
 }
 
-/** Split a run into even rows of at most ROW_MAX_ITEMS (4 → 2+2, not 3+1). */
-function toRows(items: MediaBlock[]): MediaBlock[][] {
-  const rowCount = Math.ceil(items.length / ROW_MAX_ITEMS);
+/** Split a run into even rows of at most `max` (4 → 2+2, not 3+1). */
+function toRows(items: MediaBlock[], max: number): MediaBlock[][] {
+  const rowCount = Math.ceil(items.length / max);
   const perRow = Math.ceil(items.length / rowCount);
   const rows: MediaBlock[][] = [];
   for (let i = 0; i < items.length; i += perRow) {
@@ -156,10 +210,18 @@ function toRows(items: MediaBlock[]): MediaBlock[][] {
  * squares stays a sensible size instead of stretching to the full container.
  * Below `sm` the row stacks and each item takes the full width.
  */
-function Gallery({ items }: { items: MediaBlock[] }) {
+function GalleryRows({
+  items,
+  max,
+  className,
+}: {
+  items: MediaBlock[];
+  max: number;
+  className?: string;
+}) {
   return (
-    <div className="space-y-(--spacing-4)">
-      {toRows(items).map((row, rowIndex) => {
+    <div className={cn("space-y-(--spacing-4)", className)}>
+      {toRows(items, max).map((row, rowIndex) => {
         const ratioSum = row.reduce((sum, b) => sum + RATIO[b.media.aspect], 0);
         // Any item flagged fullWidth lifts the height cap for its whole row.
         const maxWidth = row.some((b) => b.fullWidth)
@@ -189,10 +251,44 @@ function Gallery({ items }: { items: MediaBlock[] }) {
   );
 }
 
+/**
+ * A run of media. A desktop row holds up to three items; a tablet row holds
+ * two at most (Duminda, 2026-12-30: three across a tablet showed the work
+ * too small). Which items share a row has to be decided before the page is
+ * sent, so a run longer than two is laid out twice and CSS shows the one
+ * that fits the screen. The hidden copy is display:none: it is not read
+ * out, and its lazy images and videos do not load.
+ */
+function Gallery({ items }: { items: MediaBlock[] }) {
+  if (items.length <= ROW_MAX_ITEMS_TABLET) {
+    return <GalleryRows items={items} max={ROW_MAX_ITEMS} />;
+  }
+  return (
+    <>
+      <GalleryRows
+        items={items}
+        max={ROW_MAX_ITEMS_TABLET}
+        className="lg:hidden"
+      />
+      <GalleryRows
+        items={items}
+        max={ROW_MAX_ITEMS}
+        className="hidden lg:block"
+      />
+    </>
+  );
+}
+
 export function BodyBlocks({ blocks }: { blocks: BodyBlock[] }) {
+  const groups = groupBlocks(blocks);
+  /** True when the group after this one is a media row marked `flush`. */
+  const flushAfter = (index: number) => {
+    const next = groups[index + 1];
+    return next?.kind === "gallery" && next.items[0].flush === true;
+  };
   return (
     <div className="space-y-(--space-section)">
-      {groupBlocks(blocks).map((block, index) => {
+      {groups.map((block, index) => {
         switch (block.kind) {
           case "lead":
             return (
@@ -218,7 +314,18 @@ export function BodyBlocks({ blocks }: { blocks: BodyBlock[] }) {
             return <Paragraphs key={index} paragraphs={block.paragraphs} />;
 
           case "gallery":
-            return <Gallery key={index} items={block.items} />;
+            // `flush` on a row's first item swaps the section gap above it
+            // for the small gap used between items in a row, so stacked rows
+            // read as one grid. The gap is the bottom margin of the group
+            // before (space-y), so that is the one to shrink: the group that
+            // is followed by a flush row.
+            return flushAfter(index) ? (
+              <div key={index} className="mb-(--spacing-4)!">
+                <Gallery items={block.items} />
+              </div>
+            ) : (
+              <Gallery key={index} items={block.items} />
+            );
 
           // Media is always folded into a gallery by groupBlocks.
           case "media":
@@ -291,16 +398,12 @@ export function BodyBlocks({ blocks }: { blocks: BodyBlock[] }) {
 
           case "takeaways":
             return (
-              <section key={index}>
-                <h2 className="type-section-title text-ink">{block.heading}</h2>
-                <ol className="mt-(--spacing-4) space-y-(--spacing-4)">
-                  {block.items.map((item, i) => (
-                    <li key={item.title}>
-                      <Card title={`${i + 1}. ${item.title}`} text={item.text} />
-                    </li>
-                  ))}
-                </ol>
-              </section>
+              <CardSection
+                key={index}
+                heading={block.heading}
+                items={block.items}
+                numbered
+              />
             );
 
           case "stats":
@@ -320,6 +423,13 @@ export function BodyBlocks({ blocks }: { blocks: BodyBlock[] }) {
                 ))}
               </dl>
             );
+
+          default: {
+            // Every block kind needs a renderer: a kind added to the schema
+            // without one fails the type check here.
+            const unrendered: never = block;
+            return unrendered;
+          }
         }
       })}
     </div>

@@ -147,7 +147,7 @@ export function MobileMenu({ items }: { items: NavItem[] }) {
             <Nav
               items={[
                 { label: "Home", href: "/" },
-                ...items.filter((item) => item.href !== "/work-with-me"),
+                ...items.filter((item) => item.href !== "/#contact"),
               ]}
               variant="overlay"
               onNavigate={close}
@@ -163,9 +163,8 @@ export function MobileMenu({ items }: { items: NavItem[] }) {
               ideas?
             </p>
             <Link
-              href="/work-with-me"
+              href="/#contact"
               onClick={close}
-              aria-current={pathname === "/work-with-me" ? "page" : undefined}
               className={buttonClasses("glass", "self-start")}
             >
               Work with me <span aria-hidden="true">→</span>

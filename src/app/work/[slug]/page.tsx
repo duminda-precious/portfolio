@@ -8,7 +8,7 @@ import { Container } from "@/components/primitives/Container";
 import { Eyebrow } from "@/components/primitives/Eyebrow";
 import { SectionHeading } from "@/components/primitives/SectionHeading";
 import { BodyBlocks } from "@/components/sections/BodyBlocks";
-import { CtaCard } from "@/components/sections/CtaCard";
+import { ContactSection } from "@/components/sections/ContactSection";
 import { FeaturedCard } from "@/components/sections/FeaturedCard";
 import {
   DISCIPLINE_LABELS,
@@ -120,10 +120,7 @@ export default async function CaseStudyPage({
             <BodyBlocks blocks={project.body} />
           </div>
 
-          {/* Every study ends on the same ask, said louder. */}
-          <CtaCard className="mt-(--space-section)" />
-
-          {/* Two more studies, last on the page. Same card as the homepage.
+          {/* Two more studies. Same card as the homepage.
            * previous/next wrap at both ends, so the reader is never
            * dead-ended. */}
           {others.length > 0 ? (
@@ -143,6 +140,10 @@ export default async function CaseStudyPage({
               </ul>
             </section>
           ) : null}
+
+          {/* The contact block is always the last thing on every page,
+            after the other case studies (Duminda, 2026-12-30). */}
+          <ContactSection className="mt-(--space-section)" />
         </div>
       </Container>
 

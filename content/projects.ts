@@ -1,7 +1,7 @@
 import type { Project } from "@/lib/content/schema";
 
 /**
- * Project data: three case studies plus YouTube work.
+ * Project data: case studies plus YouTube work.
  *
  * Real projects only. The invented layout placeholders were removed on
  * 2026-11-15. YouTube entries open in the lightbox, not a case study page.
@@ -27,6 +27,8 @@ export const PROJECTS: Project[] = [
     // (2026-11-16) is a restatement of that prose, with no new facts.
     // ⚠️ Credited to Precious Studio only. Never name the end client.
     slug: "threejs-fractal-viewer",
+    workOrder: 8,
+    workTabs: ["product-design"],
     title:
       "Can a browser draw 3D fractals fast enough to be useful? I had a week to find out.",
     client: "Precious Studio",
@@ -34,8 +36,7 @@ export const PROJECTS: Project[] = [
     tier: 1,
     discipline: "3d-code",
     tags: ["Creative Coding", "WebGL", "AI-Built"],
-    featured: true,
-    featuredOrder: 1,
+    featured: false,
     // Screen recording of the viewer (1920×1000, 3 s, ~12.7 MB original —
     // over the §6.2 budget; encode before launch). The live viewer itself is
     // the embed at the end of the body.
@@ -95,6 +96,8 @@ export const PROJECTS: Project[] = [
     // is final as written there: do not reword it. The brief, compare and
     // takeaways blocks (2026-11-16) restate that prose and add no new facts.
     slug: "endeavor-design-system",
+    workOrder: 6,
+    workTabs: ["product-design"],
     title:
       "90+ brands, 100+ mismatched components, and one design system built around the CMS.",
     client: "Endeavor Business Media",
@@ -102,8 +105,7 @@ export const PROJECTS: Project[] = [
     tier: 1,
     discipline: "ui-ux",
     tags: ["Design System", "CMS", "Web"],
-    featured: true,
-    featuredOrder: 3,
+    featured: false,
     // ⚠️ Cover.mp4 is 3.2:1 and is cropped to 16:9 here. Originals are
     // uncompressed (~80MB across this page's videos), far over the §6.2
     // budget; swap for encoded copies before launch.
@@ -282,15 +284,21 @@ export const PROJECTS: Project[] = [
     // takeaways blocks (2026-11-16) restate it and add no new facts. Media is hot-linked
     // from the Precious Studio Lumin page until local copies land.
     slug: "lumin-fitness-motion",
+    workOrder: 1,
+    workTabs: ["motion"],
     title:
       "Making a fitness app feel like the studio it belongs to, with motion built in Rive.",
+    // The Home card names no tool (Duminda, 2026-12-30); the case study
+    // page keeps the full title and tags above and below.
+    cardTitle: "Making a fitness app feel like the studio it belongs to.",
+    cardTags: ["Motion Design", "Mobile App"],
     client: "Lumin Fitness",
     year: 2025,
     tier: 1,
     discipline: "motion",
     tags: ["Motion Design", "Rive", "Mobile App"],
     featured: true,
-    featuredOrder: 2,
+    featuredOrder: 1,
     cover: {
       kind: "local-loop",
       src: lumin("ZG9qQLBrKnMciYiOjlWdcuFWZ5o.mp4"),
@@ -302,8 +310,13 @@ export const PROJECTS: Project[] = [
     summary:
       "Lumin's studios run on interactive screens, AI coaching and motion tracking. The app felt a tier behind. I built the motion that carries the studio onto the phone.",
     role: "Motion design, UI polish",
+    result:
+      "Assets about 10x smaller. Zero animation code from Lumin's developers.",
     tools: ["Rive", "Blender", "Figma"],
     isPublic: true,
+    // Text sections and takeaways removed 2026-12-30 (Duminda): a motion
+    // study needs only the intro and the work itself. Product design
+    // studies keep their explanations.
     body: [
       {
         kind: "lead",
@@ -347,13 +360,6 @@ export const PROJECTS: Project[] = [
         },
       },
       {
-        kind: "section",
-        heading: "The hard part",
-        paragraphs: [
-          "I couldn't design the motion from the phone alone. People go from a wall-sized screen to a pocket-sized one, so the app had to move the way the studio does. Every transition was judged against what happens on those studio screens.",
-        ],
-      },
-      {
         kind: "media",
         media: {
           kind: "local-loop",
@@ -374,13 +380,6 @@ export const PROJECTS: Project[] = [
           aspect: "1/1",
           hasAudio: false,
         },
-      },
-      {
-        kind: "section",
-        heading: "Motion that earns its place",
-        paragraphs: [
-          "The old app gave you nothing back when you tapped. Now motion confirms what you did, shows what changed, and tells you when the AI is doing the work and not you.",
-        ],
       },
       {
         kind: "media",
@@ -406,13 +405,6 @@ export const PROJECTS: Project[] = [
         },
       },
       {
-        kind: "section",
-        heading: "Rewards in 3D",
-        paragraphs: [
-          "Unlock a level or a tier and you get a proper reward. Those are Blender animations, with liquid and reflections. Gamification only works if the payoff feels good.",
-        ],
-      },
-      {
         kind: "media",
         media: {
           kind: "local-loop",
@@ -432,13 +424,6 @@ export const PROJECTS: Project[] = [
           aspect: "1/1",
           hasAudio: false,
         },
-      },
-      {
-        kind: "section",
-        heading: "No animation code",
-        paragraphs: [
-          "The interactive animations live in Rive, with the logic inside the file as state machines. Simple loops stayed as Lottie. Developers trigger a state and it plays.",
-        ],
       },
       {
         kind: "media",
@@ -473,30 +458,105 @@ export const PROJECTS: Project[] = [
           hasAudio: false,
         },
       },
+    ],
+  },
+  {
+    // Added 2026-12-30. A motion study: the intro and the work only (same
+    // rule as Lumin). Media was rendered from the brand files in
+    // F:\\Precious\\Raven (v2 logo, poster board, app overlay clips) and the
+    // Figma app screens. Year, role and tools are inferred from those files
+    // and from Duminda's brief ("branding and motion design"): confirm with
+    // him before adding anything more specific.
+    slug: "raven-brand-motion",
+    workOrder: 3.5,
+    workTabs: ["motion"],
+    title: "Raven: a brand and motion system for a cricket app.",
+    client: "Raven",
+    year: 2025,
+    tier: 2,
+    discipline: "motion",
+    tags: ["Branding", "Motion Design", "Mobile App"],
+    featured: false,
+    cover: {
+      kind: "local-loop",
+      src: "/images/raven/cover.mp4",
+      poster: "/images/raven/cover.jpg",
+      alt: "A fast brand film for Raven: colour bursts, posters, app screens and the logo.",
+      aspect: "16/9",
+      hasAudio: false,
+    },
+    summary:
+      "Raven is a cricket app that tracks the ball, scores the session and calls the wicket. I worked on the brand and on the motion that carries it into the app.",
+    role: "Branding, motion design",
+    tools: ["After Effects", "Illustrator", "Figma"],
+    isPublic: true,
+    body: [
       {
-        kind: "section",
-        heading: "How it landed",
-        paragraphs: [
-          "Assets came out about 10x smaller: a 60 KB Lottie bundle became one 5 KB Rive file. Lumin's developers wrote zero animation code. Their designers owned the UI decisions, we went back and forth on them, and the motion was ours end to end.",
-        ],
+        kind: "lead",
+        text: "Raven is a cricket app. It tracks the ball, scores the session and calls the wicket. I worked on the brand and the motion: the logo, the posters, and the bursts that fire when someone hits a four, a six or gets out.",
       },
       {
-        kind: "takeaways",
-        heading: "What I'm keeping",
-        items: [
-          {
-            title: "Design for the room, not the device.",
-            text: "People walk from a wall-sized screen to a pocket-sized one. The phone had to be judged against the wall.",
-          },
-          {
-            title: "Put the logic inside the file.",
-            text: "State machines in Rive meant developers trigger a state and it plays. No animation code to maintain.",
-          },
-          {
-            title: "A reward has to feel like one.",
-            text: "Gamification only works if the payoff feels good. That's why the unlocks got liquid and reflections in Blender.",
-          },
-        ],
+        kind: "media",
+        solo: true,
+        fullWidth: true,
+        media: {
+          kind: "local-loop",
+          src: "/images/raven/board.mp4",
+          poster: "/images/raven/board.jpg",
+          alt: "Raven posters and logo tiles in violet, yellow and pink, drifting slowly as a tilted wall.",
+          aspect: "16/9",
+          hasAudio: false,
+        },
+      },
+      {
+        kind: "media",
+        flush: true,
+        media: {
+          kind: "local-loop",
+          src: "/images/raven/logo.mp4",
+          poster: "/images/raven/logo.jpg",
+          alt: "The white Raven logo drawing on in one stroke over violet, then the wordmark rising letter by letter.",
+          aspect: "16/9",
+          hasAudio: false,
+        },
+      },
+      {
+        kind: "media",
+        media: {
+          kind: "local-loop",
+          src: "/images/raven/energy.mp4",
+          poster: "/images/raven/energy.jpg",
+          alt: "A bowler celebrating while pink and yellow streaks of colour flow out above him.",
+          aspect: "16/9",
+          hasAudio: false,
+        },
+      },
+      {
+        kind: "media",
+        flush: true,
+        solo: true,
+        fullWidth: true,
+        media: {
+          kind: "local-loop",
+          src: "/images/raven/phones.mp4",
+          poster: "/images/raven/phones.jpg",
+          alt: "Three phones showing practice footage, with bursts of colour for a four, an out and a catch.",
+          aspect: "16/9",
+          hasAudio: false,
+        },
+      },
+      {
+        kind: "media",
+        flush: true,
+        solo: true,
+        fullWidth: true,
+        media: {
+          kind: "image",
+          src: "/images/raven/screens.jpg",
+          alt: "Five Raven app screens: tripod setup, challenge list, field setting, session summary and sessions.",
+          aspect: "16/9",
+          hasAudio: false,
+        },
       },
     ],
   },
@@ -509,8 +569,13 @@ export const PROJECTS: Project[] = [
     // screens captured from the live prototype. Updated 2026-11-22 for the
     // iOS 26 system (Liquid Glass, Apple text styles) and the rebuilt
     // walkthrough: lineup, split, type, system and closing are v3, uicards is
-    // v4 (whole components with padding), glass is new.
+    // v4 (whole components with padding), glass is new. 2026-12-30: lineup
+    // is v4 and glass is v2, with the phone corners redrawn in proportion
+    // to each phone's width (they had one fixed radius, so the small
+    // phones looked pill-shaped).
     slug: "safari-guest-app",
+    workOrder: 7,
+    workTabs: ["product-design"],
     title:
       "We built the safari guest app first and designed it second. It took seven days.",
     client: "Luxury travel platform (NDA)",
@@ -518,8 +583,7 @@ export const PROJECTS: Project[] = [
     tier: 1,
     discipline: "ui-ux",
     tags: ["Product Design", "Prototyping", "AI-Built"],
-    featured: true,
-    featuredOrder: 4,
+    featured: false,
     cover: {
       kind: "local-loop",
       src: "/images/guest-app/cover-v2.mp4",
@@ -685,7 +749,7 @@ export const PROJECTS: Project[] = [
         kind: "media",
         media: {
           kind: "image",
-          src: "/images/guest-app/lineup-v3.jpg",
+          src: "/images/guest-app/lineup-v4.jpg",
           alt: "Seven walkthrough screens in a row: sign-in, welcome, details, emergency contact, medical info, updates and permissions.",
           aspect: "16/9",
           hasAudio: false,
@@ -697,7 +761,7 @@ export const PROJECTS: Project[] = [
         kind: "media",
         media: {
           kind: "image",
-          src: "/images/guest-app/glass-v1.jpg",
+          src: "/images/guest-app/glass-v2.jpg",
           alt: "Three screens showing Liquid Glass: the tab bar on Home, bar buttons and one tinted Continue on a setup step, and a button over a photograph.",
           aspect: "16/9",
           hasAudio: false,
@@ -771,52 +835,193 @@ export const PROJECTS: Project[] = [
     ],
   },
 
+  {
+    // Knovo, the Knomadix helper character (2026-12-30). Short on purpose:
+    // Duminda asked for media first and very little text. Credit Knomadix
+    // only: do not name Wiggl or Precious Studio. Facts come from the 2023
+    // Wiggl case study; Duminda confirmed the role (everything) and the
+    // testing with children and teachers.
+    slug: "knomadix-characters",
+    workOrder: 9,
+    workTabs: ["3d-characters"],
+    title: "Knovo: a 3D helper character for a K-12 learning platform.",
+    client: "Knomadix",
+    year: 2023,
+    tier: 2,
+    discipline: "motion",
+    tags: ["Character Design", "3D Animation", "Lottie"],
+    featured: false,
+    cover: {
+      // 1200×800 source, so the 16/9 frame crops a little top and bottom.
+      kind: "local-loop",
+      src: "/images/knomadix/walkthrough.mp4",
+      poster: "/images/knomadix/hero.png",
+      alt: "Knovo, a round blue and red robot character, moving through a purple 3D city.",
+      aspect: "16/9",
+      hasAudio: false,
+    },
+    summary:
+      "Knomadix wanted a character to help students through the tricky parts of a lesson. I designed, built and animated it.",
+    role: "Character design, 3D, animation",
+    tools: ["Blender", "After Effects", "Lottie"],
+    isPublic: true,
+    body: [
+      {
+        kind: "lead",
+        text: "Knomadix is a K-12 learning platform. They wanted a character to help students through the tricky parts: fun, but actually useful. I designed, built and animated it.",
+      },
+      {
+        kind: "media",
+        media: {
+          kind: "image",
+          src: "/images/knomadix/concept-1.png",
+          alt: "A row of early white robot character concepts.",
+          aspect: "16/9",
+          hasAudio: false,
+        },
+      },
+      {
+        kind: "media",
+        media: {
+          kind: "image",
+          src: "/images/knomadix/concept-2.png",
+          alt: "Three early orange and blue robot character concepts.",
+          aspect: "16/9",
+          hasAudio: false,
+        },
+        caption: "Early concepts, tested with children and teachers.",
+      },
+      {
+        kind: "media",
+        media: {
+          kind: "local-loop",
+          src: "/images/knomadix/concept-bot.mp4",
+          poster: "/images/knomadix/concept-3.png",
+          alt: "An early white robot concept blinking in 3D.",
+          aspect: "16/9",
+          hasAudio: false,
+        },
+      },
+      {
+        kind: "media",
+        media: {
+          kind: "image",
+          src: "/images/knomadix/concept-4.png",
+          alt: "Two later 3D character concepts side by side.",
+          aspect: "16/9",
+          hasAudio: false,
+        },
+      },
+      {
+        kind: "media",
+        solo: true,
+        media: {
+          kind: "local-loop",
+          src: "/images/knomadix/tablet.mp4",
+          poster: "/images/knomadix/tablet.png",
+          alt: "Knovo popping up with a tip inside a solar system lesson on a tablet.",
+          aspect: "4/3",
+          hasAudio: false,
+        },
+        caption: "Knovo inside the platform.",
+      },
+      {
+        kind: "media",
+        media: {
+          kind: "local-loop",
+          src: "/images/knomadix/states.mp4",
+          poster: "/images/knomadix/talking.png",
+          alt: "Knovo cycling through its entrance, idle, talking and reaction animations.",
+          aspect: "1/1",
+          hasAudio: false,
+        },
+      },
+      {
+        kind: "media",
+        media: {
+          kind: "local-loop",
+          src: "/images/knomadix/flying.mp4",
+          alt: "Knovo flying on a small rocket.",
+          aspect: "1/1",
+          hasAudio: true,
+        },
+        caption: "Animation states, delivered as Lottie files.",
+      },
+      {
+        kind: "media",
+        solo: true,
+        media: {
+          kind: "local-loop",
+          src: "/images/knomadix/poses.mp4",
+          poster: "/images/knomadix/poses.png",
+          alt: "Seven Knovo poses animating together on a dark background.",
+          aspect: "16/9",
+          hasAudio: false,
+        },
+      },
+    ],
+  },
+
   // YouTube work (2026-11-15). Cards on /work open the video in the
   // lightbox; there is no case study page (see isCaseStudy). Years unknown.
   {
     slug: "austin-next",
+    workOrder: 4,
+    workTabs: ["motion"],
     title: "Austin Next: motion design and editing for a real broadcast.",
     client: "Austin Next",
     tier: 2,
     discipline: "motion",
     tags: ["Motion Design", "Video Editing", "Broadcast"],
-    featured: false,
+    featured: true,
+    featuredOrder: 4,
     cover: youtube("EDxnibdrOW8", "Austin Next video"),
     summary: "Motion design and video editing for a broadcast piece.",
+    role: "Motion design, video editing",
     tools: [],
     isPublic: true,
     body: [],
   },
   {
     slug: "sxsw-wiggl-promo",
+    workOrder: 2,
+    workTabs: ["motion", "3d-characters"],
     title: "Wiggl at SXSW: a 3D character promo, built for broadcast.",
     client: "Wiggl",
     tier: 2,
     discipline: "motion",
     tags: ["Motion Design", "3D Animation", "Character Design", "Broadcast"],
-    featured: false,
+    featured: true,
+    featuredOrder: 2,
     cover: youtube("BHLFIod2Elg", "SXSW wiggl promo video"),
     summary: "Character design, 3D animation and motion design for a SXSW promo.",
+    role: "Character design, 3D animation, motion design",
     tools: [],
     isPublic: true,
     body: [],
   },
   {
     slug: "cst-childrens-story-time",
+    workOrder: 3,
+    workTabs: ["motion", "3d-characters"],
     title: "Children's Story Time: 3D characters telling the story.",
     client: "CST",
     tier: 2,
     discipline: "motion",
     tags: ["Motion Design", "3D Character", "Broadcast"],
-    featured: false,
+    featured: true,
+    featuredOrder: 3,
     cover: youtube("mnBc1M0PCOQ", "CST Children's Story Time video", "/images/thumbnails/cst-childrens-story-time.jpg"),
     summary: "Motion design and 3D characters for a broadcast children's series.",
+    role: "Motion design, 3D characters",
     tools: [],
     isPublic: true,
     body: [],
   },
   {
     slug: "xoogler-promo",
+    workOrder: 5,
+    workTabs: ["motion"],
     title: "Xoogler: a promo cut with motion design on top.",
     client: "Xoogler",
     tier: 2,
@@ -825,6 +1030,33 @@ export const PROJECTS: Project[] = [
     featured: false,
     cover: youtube("CxNORwj-cBU", "Xoogler promo video", "/images/thumbnails/xoogler-promo.jpg"),
     summary: "Video editing and motion design for a promo video.",
+    tools: [],
+    isPublic: true,
+    body: [],
+  },
+  {
+    // Added 2026-12-30. A reel Duminda made for Precious Studio "a long
+    // time ago" (his words); all the work in it is cleared to show. A local
+    // file, not YouTube: the card loops it silently and the lightbox plays
+    // it with sound. No role or year yet: he has not given them.
+    slug: "precious-studio-reel",
+    workOrder: 3.75,
+    workTabs: ["motion"],
+    title: "Precious Studio reel: the studio's work in 81 seconds.",
+    client: "Precious Studio",
+    tier: 2,
+    discipline: "motion",
+    tags: ["Motion Design", "Showreel"],
+    featured: false,
+    cover: {
+      kind: "local-loop",
+      src: "/video/work/precious-reel.mp4",
+      poster: "/video/work/precious-reel.jpg",
+      alt: "Precious Studio showreel: bold type, app screens and 3D product shots cut together.",
+      aspect: "16/9",
+      hasAudio: true,
+    },
+    summary: "A showreel for Precious Studio.",
     tools: [],
     isPublic: true,
     body: [],

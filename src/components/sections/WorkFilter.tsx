@@ -1,75 +1,65 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import Link from "next/link";
+import { useState } from "react";
 
-import { Chip } from "@/components/primitives/Chip";
-import { cn } from "@/lib/utils/cn";
-import { Eyebrow } from "@/components/primitives/Eyebrow";
 import { Media } from "@/components/media/Media";
+import { Eyebrow } from "@/components/primitives/Eyebrow";
+import { Lightbox } from "@/components/sections/Lightbox";
 import {
-  DISCIPLINES,
-  DISCIPLINE_LABELS,
+  WORK_TABS,
+  WORK_TAB_LABELS,
   isCaseStudy,
   type Experiment,
   type Project,
 } from "@/lib/content";
-import { Lightbox } from "@/components/sections/Lightbox";
-import Link from "next/link";
+import { cn } from "@/lib/utils/cn";
 
 /** Resting folder tab: tinted glass (see .glass-tint in globals.css). */
 const TAB_REST = "glass-tint";
 
-type Discipline = (typeof DISCIPLINES)[number];
-type DisciplineFilter = Discipline | "all";
+type WorkTab = (typeof WORK_TABS)[number];
+type TabFilter = WorkTab | "all";
 
 /**
- * Faceted work index (§2.4, §9.5).
- *
- * Two facets, and they compose with AND: discipline narrows first, then any
- * selected tags must ALL be present. Tags are multi-select because "Web +
- * Design System" is a meaningful client query in a way that "Web OR Design
- * System" is not.
- *
- * Filtering happens client-side over the full list. That is the right call at
- * this scale — a handful of projects means no network round trip, instant
- * response, and no loading state to design. Revisit past ~100 projects.
+ * The name and the line of a Work card. A video's title already starts with
+ * its name ("Austin Next: motion design..."), so it splits at the colon. A
+ * case study's title is a full sentence, so the client's name leads and the
+ * sentence follows. Either way the reader sees whose work it is first.
  */
-export function WorkFilter({
-  projects,
-  allTags,
-}: {
-  projects: Project[];
-  allTags: string[];
-}) {
-  const [discipline, setDiscipline] = useState<DisciplineFilter>("all");
-  const [activeTags, setActiveTags] = useState<string[]>([]);
+function cardText(project: Project): { name: string; line: string } {
+  const colon = project.title.indexOf(": ");
+  if (colon > 0) {
+    const rest = project.title.slice(colon + 2);
+    return {
+      name: project.title.slice(0, colon),
+      line: rest.charAt(0).toUpperCase() + rest.slice(1),
+    };
+  }
+  return project.client
+    ? { name: project.client, line: project.title }
+    : { name: project.title, line: "" };
+}
 
-  const toggleTag = (tag: string) =>
-    setActiveTags((current) =>
-      current.includes(tag)
-        ? current.filter((t) => t !== tag)
-        : [...current, tag],
-    );
+/**
+ * The Work index (§2.4, §9.5), reordered around motion on 2026-12-30.
+ *
+ * One row of tabs named after the services: All, Motion, 3D and characters,
+ * Product design, each with its count. A project can sit under more than
+ * one tab. The old second row of about twenty tag chips is gone: at eight
+ * projects the tabs do the job (the pattern studios use at this size).
+ *
+ * The projects arrive already in their curated order (motion first), so a
+ * tab only narrows the list. Filtering is client-side over the full list,
+ * which stays in the initial HTML for search engines.
+ */
+export function WorkFilter({ projects }: { projects: Project[] }) {
+  const [tab, setTab] = useState<TabFilter>("all");
 
-  const matches = (d: DisciplineFilter, tags: string[]) => (project: Project) =>
-    (d === "all" || project.discipline === d) &&
-    tags.every((tag) => project.tags.includes(tag));
+  const inTab = (value: TabFilter) => (project: Project) =>
+    value === "all" || project.workTabs.includes(value);
 
-  const visible = useMemo(
-    () => projects.filter(matches(discipline, activeTags)),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [projects, discipline, activeTags],
-  );
-
-  /*
-   * Dead-end prevention: a chip is disabled when picking it would leave zero
-   * projects. Active chips are never disabled — deselecting only widens the
-   * result. "All" never needs it: dropping the discipline can only widen.
-   */
-  const wouldBeEmpty = (d: DisciplineFilter, tags: string[]) =>
-    !projects.some(matches(d, tags));
-
-  const hasFilters = discipline !== "all" || activeTags.length > 0;
+  const visible = projects.filter(inTab(tab));
 
   /* The visible YouTube cards, shaped as lightbox items so arrow keys step
    * between the videos currently on screen. */
@@ -84,171 +74,122 @@ export function WorkFilter({
     }));
   const [activeVideo, setActiveVideo] = useState<number | null>(null);
 
+  const tabs = [
+    { value: "all" as const, label: "All" },
+    ...WORK_TABS.map((value) => ({ value, label: WORK_TAB_LABELS[value] })),
+  ]
+    .map((item) => ({
+      ...item,
+      count: projects.filter(inTab(item.value)).length,
+    }))
+    // A tab with nothing in it is not shown at all.
+    .filter((item) => item.count > 0);
+
   return (
     <>
       <div className="mt-(--spacing-8)">
         <h2 className="sr-only-focusable absolute">Filter work</h2>
 
         {/*
-          Discipline — single select, the primary facet, styled as folder
-          tabs. The active tab shares the panel's fill and overlaps its top
-          edge by 1px, so tab and panel read as one sheet; the tag chips sit
-          inside that sheet because they refine the chosen discipline.
-          Kept as aria-pressed toggle buttons, not role="tab": these filter one
-          list rather than switching between separate panels.
+          Styled as folder tabs. The active tab shares the page's fill and
+          overlaps the rule below by 1px, so tab and page read as one sheet.
+          Kept as aria-pressed toggle buttons, not role="tab": these filter
+          one list rather than switching between separate panels.
         */}
         <div
           role="group"
-          aria-label="Filter by discipline"
+          aria-label="Filter by kind of work"
           className="-mb-px flex gap-(--spacing-1) overflow-x-auto"
         >
-          {[
-            { value: "all" as const, label: "All" },
-            ...DISCIPLINES.map((value) => ({
-              value,
-              label: DISCIPLINE_LABELS[value],
-            })),
-          ].map(({ value, label }) => {
-            const isActive = discipline === value;
-            const isDisabled =
-              !isActive && value !== "all" && wouldBeEmpty(value, activeTags);
+          {tabs.map(({ value, label, count }) => {
+            const isActive = tab === value;
             return (
               <button
                 key={value}
                 type="button"
-                onClick={() => setDiscipline(value)}
-                disabled={isDisabled}
+                onClick={() => setTab(value)}
                 aria-pressed={isActive}
                 className={cn(
                   "type-label min-h-[44px] shrink-0 whitespace-nowrap rounded-t-(--radius-sm) px-(--spacing-6) py-(--spacing-3) text-[1rem]",
                   "border border-b-0 transition-colors duration-(--duration-fast)",
                   isActive
                     ? "relative z-10 border-hairline bg-paper text-brand-700 shadow-[0_-2px_5px_rgb(0_0_0/0.08)]"
-                    : isDisabled
-                      ? "cursor-not-allowed text-ink opacity-40 " + TAB_REST
-                      : "text-ink " + TAB_REST,
+                    : "text-ink " + TAB_REST,
                 )}
               >
-                {label}
+                {label}{" "}
+                <span className="font-normal opacity-70">{count}</span>
               </button>
             );
           })}
         </div>
-
-        {/* Tags — multi select, the secondary facet, inside the folder. */}
-        <div
-          role="group"
-          aria-label="Filter by tag"
-          className="relative flex flex-wrap gap-(--spacing-2) border-t border-hairline pt-(--spacing-6)"
-        >
-          {allTags.map((tag) => (
-            <Chip
-              key={tag}
-              onClick={() => toggleTag(tag)}
-              size="sm"
-              isActive={activeTags.includes(tag)}
-              isDisabled={
-                !activeTags.includes(tag) &&
-                wouldBeEmpty(discipline, [...activeTags, tag])
-              }
-              cursorLabel="Filter work"
-            >
-              {tag}
-            </Chip>
-          ))}
-
-          {/* Sits at the end of the chip row, not on its own line. */}
-          {hasFilters ? (
-            <Chip
-              size="sm"
-              tone="danger"
-              onClick={() => {
-                setDiscipline("all");
-                setActiveTags([]);
-              }}
-              cursorLabel="Clear filters"
-            >
-              Clear filters
-            </Chip>
-          ) : null}
-        </div>
-
+        <div className="border-t border-hairline" />
       </div>
 
       {/*
-        aria-live announces the result count on filter change. Without it a
-        screen reader user gets no feedback that anything happened — the
-        visual list update is invisible to them.
+        aria-live announces the result count when the tab changes. Without it
+        a screen reader user gets no feedback that the list changed.
       */}
-      <p
-        aria-live="polite"
-        className="type-caption mt-(--spacing-6) text-ink-muted"
-      >
+      <p aria-live="polite" className="sr-only">
         {visible.length} {visible.length === 1 ? "project" : "projects"}
       </p>
 
-      {visible.length > 0 ? (
-        <div className="mt-(--spacing-8) grid grid-cols-1 gap-x-(--spacing-4) gap-y-(--spacing-12) md:grid-cols-2">
-          {visible.map((project) => {
-            const card = (
-              <>
-                <div className="overflow-hidden">
-                  <Media
-                    media={project.cover}
-                    sizes="(min-width: 768px) 50vw, 100vw"
-                    className="transition-transform duration-(--duration-base) ease-(--ease-out-expo) group-hover:scale-[1.02]"
-                  />
-                </div>
-                <Eyebrow tags={project.tags} className="mt-(--spacing-3)" />
-                <h3 className="type-title mt-(--spacing-2) text-ink">
-                  {project.title}
-                </h3>
-              </>
-            );
+      <div className="mt-(--spacing-8) grid grid-cols-1 items-start gap-x-(--spacing-4) gap-y-(--spacing-12) md:grid-cols-2">
+        {visible.map((project) => {
+          const { name, line } = cardText(project);
+          const card = (
+            <>
+              <div className="overflow-hidden">
+                <Media
+                  media={project.cover}
+                  sizes="(min-width: 768px) 50vw, 100vw"
+                  className="transition-transform duration-(--duration-base) ease-(--ease-out-expo) group-hover:scale-[1.02]"
+                />
+              </div>
+              <Eyebrow tags={project.tags} className="mt-(--spacing-3)" />
+              <h3 className="type-title mt-(--spacing-2) font-bold text-pretty text-ink">
+                {name}
+              </h3>
+              {line ? (
+                <p className="type-section-text mt-(--spacing-2) text-pretty text-ink">
+                  {line}
+                </p>
+              ) : null}
+            </>
+          );
 
-            /* YouTube work has no case study page: the card plays the video
-             * in the same lightbox the homepage uses. */
-            if (!isCaseStudy(project)) {
-              const index = videos.findIndex((v) => v.id === project.slug);
-              return (
-                <button
-                  key={project.slug}
-                  type="button"
-                  onClick={() => setActiveVideo(index)}
-                  aria-label={`Play: ${project.title}`}
-                  data-cursor="expand"
-                  data-cursor-label="Play"
-                  className="group block w-full text-left"
-                >
-                  {card}
-                </button>
-              );
-            }
-
+          /* YouTube work has no case study page: the card plays the video
+           * in the same lightbox the homepage uses. */
+          if (!isCaseStudy(project)) {
+            const index = videos.findIndex((v) => v.id === project.slug);
             return (
-              <Link
+              <button
                 key={project.slug}
-                href={`/work/${project.slug}`}
-                data-cursor="cta"
-                data-cursor-label="View case study"
-                className="group block"
+                type="button"
+                onClick={() => setActiveVideo(index)}
+                aria-label={`Play: ${project.title}`}
+                data-cursor="expand"
+                data-cursor-label="Play"
+                className="group block w-full text-left"
               >
                 {card}
-              </Link>
+              </button>
             );
-          })}
-        </div>
-      ) : (
-        /* Empty state in voice — an empty screen is an invitation (§2.2). */
-        <div className="mt-(--spacing-8) py-(--space-section)">
-          <p className="type-title text-ink">
-            Nothing matches that combination.
-          </p>
-          <p className="type-body-sm mt-(--spacing-3) text-ink-muted">
-            Try taking a filter off. There's more in here, promise.
-          </p>
-        </div>
-      )}
+          }
+
+          return (
+            <Link
+              key={project.slug}
+              href={`/work/${project.slug}`}
+              data-cursor="cta"
+              data-cursor-label="View case study"
+              className="group block"
+            >
+              {card}
+            </Link>
+          );
+        })}
+      </div>
 
       <Lightbox
         experiments={videos}

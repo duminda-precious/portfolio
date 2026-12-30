@@ -13,17 +13,17 @@ export type NavItem = {
 /**
  * Primary navigation, right-aligned in the header (§2.3).
  *
- * Note "AI Workflow", not the mockup's "Ai Workflow" — "Ai" reads as a typo
- * and this label is doing brand work (§2.3 labelling decisions).
+ * Sentence case on every label.
  *
  * No cursor labels: nav links already carry a clear hover state, so the
  * cursor's CTA reinforcement (§8.5) was redundant here — dropped by decision.
  */
 export const NAV_ITEMS: NavItem[] = [
   { label: "My work", href: "/work" },
-  { label: "About me", href: "/about" },
-  // AI workflow hidden until its doc and plan land (2026-11-15).
-  { label: "Work with me", href: "/work-with-me" },
+  // Services, About and Contact are sections of the single-page Home.
+  { label: "Services", href: "/#services" },
+  { label: "About me", href: "/#about" },
+  { label: "Contact", href: "/#contact" },
 ];
 
 export type SocialLink = {

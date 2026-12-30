@@ -11,6 +11,7 @@
  */
 
 import { EXPERIMENTS } from "../../../content/experiments";
+import { HOME } from "../../../content/home";
 import { PROJECTS } from "../../../content/projects";
 import {
   CV,
@@ -24,13 +25,15 @@ import {
 
 import {
   ExperimentSchema,
+  HomeSchema,
   ProjectSchema,
   type Experiment,
+  type Home,
   isCaseStudy,
   type Project,
 } from "./schema";
 
-export type { Experiment, NavItem, Project, SocialLink };
+export type { Experiment, Home, NavItem, Project, SocialLink };
 export { SITE_URL };
 
 /**
@@ -86,6 +89,42 @@ export async function getExperiments(): Promise<Experiment[]> {
 }
 
 /**
+ * The homepage copy, validated once at load. Its "also" row must point at
+ * public case studies, so a renamed or anonymised project fails the build
+ * instead of leaving a dead link on Home.
+ */
+const VALIDATED_HOME: Home = (() => {
+  const result = HomeSchema.safeParse(HOME);
+
+  if (!result.success) {
+    throw new Error(`Invalid home page: ${result.error.message}`);
+  }
+
+  const caseStudySlugs = new Set(
+    VALIDATED_PROJECTS.filter((p) => p.isPublic && isCaseStudy(p)).map(
+      (p) => p.slug,
+    ),
+  );
+  const linked = [
+    ...result.data.services.also.items.map((item) => item.slug),
+    ...result.data.about.stats.flatMap((stat) => stat.slug ?? []),
+  ];
+  const unknown = linked.filter((slug) => !caseStudySlugs.has(slug));
+
+  if (unknown.length > 0) {
+    throw new Error(
+      `Invalid home page: links to unknown case study ${unknown.join(", ")}`,
+    );
+  }
+
+  return result.data;
+})();
+
+export async function getHome(): Promise<Home> {
+  return VALIDATED_HOME;
+}
+
+/**
  * All public projects, newest first.
  *
  * `isPublic: false` items are filtered out here rather than at each call
@@ -93,9 +132,12 @@ export async function getExperiments(): Promise<Experiment[]> {
  * listing because someone forgot to check.
  */
 export async function getProjects(): Promise<Project[]> {
-  // Undated items (some videos) sort after dated ones.
+  // Curated order first (workOrder, motion leading); anything without
+  // one follows, newest first, undated last.
   return VALIDATED_PROJECTS.filter((p) => p.isPublic).sort(
-    (a, b) => (b.year ?? 0) - (a.year ?? 0),
+    (a, b) =>
+      (a.workOrder ?? 999) - (b.workOrder ?? 999) ||
+      (b.year ?? 0) - (a.year ?? 0),
   );
 }
 

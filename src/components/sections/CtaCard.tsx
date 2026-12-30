@@ -4,7 +4,8 @@ import { cn } from "@/lib/utils/cn";
 /**
  * The blue "Work with me" ask: cream headline left, white glass pill right,
  * 16px padding all round. One component so the homepage and every case
- * study say it the same way.
+ * study say it the same way. It lands on the contact section of Home
+ * (Work with me stopped being a page on 2026-12-30).
  */
 export function CtaCard({ className }: { className?: string }) {
   return (
@@ -17,7 +18,7 @@ export function CtaCard({ className }: { className?: string }) {
       <p className="type-h4 max-w-[20ch]">
         Got something like this on your plate?
       </p>
-      <ButtonLink href="/work-with-me" variant="glass" className="shrink-0">
+      <ButtonLink href="/#contact" variant="glass" className="shrink-0">
         Work with me <span aria-hidden="true">→</span>
       </ButtonLink>
     </aside>

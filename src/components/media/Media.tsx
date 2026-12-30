@@ -93,6 +93,7 @@ export function Media({
           src={media.src}
           poster={media.poster}
           eager={priority}
+          stillOnReducedMotion={media.stillOnReducedMotion}
           className={cn(
             "absolute inset-0 h-full w-full object-cover",
             zoomed && "origin-center",
